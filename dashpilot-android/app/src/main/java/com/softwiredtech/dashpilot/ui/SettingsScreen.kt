@@ -621,6 +621,7 @@ private fun SectionHeader(title: String) {
 private fun CarModelSelector(selected: CarModel, onSelected: (CarModel) -> Unit) {
     val options = listOf(
         Triple(CarModel.TESLA_LEGACY, R.string.settings_car_model_legacy, R.string.settings_car_model_legacy_years),
+        Triple(CarModel.TESLA_HIGHLAND, R.string.settings_car_model_highland, R.string.settings_car_model_highland_years),
         Triple(CarModel.TESLA_JUNIPER, R.string.settings_car_model_juniper, R.string.settings_car_model_juniper_years),
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

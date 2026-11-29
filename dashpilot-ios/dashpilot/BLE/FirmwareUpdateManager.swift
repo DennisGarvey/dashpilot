@@ -23,6 +23,7 @@ enum FirmwareUpdateRepository {
         switch model {
         case .teslaLegacy: folder = "dashkit"
         case .teslaJuniper: folder = "dashkit-juniper"
+        case .teslaHighland: folder = "dashkit"
         }
         return "https://firebasestorage.googleapis.com/v0/b/dashkit-connect.firebasestorage.app/o/"
             + "\(folder)%2Fmanifest.json?alt=media&token=68bcc03a-3951-454d-8f35-f5ab06c0ed0a"

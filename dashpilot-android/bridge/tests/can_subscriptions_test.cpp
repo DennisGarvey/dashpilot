@@ -145,6 +145,73 @@ void filter_wire_format() {
     CHECK(encodeCanFilter({{300, 0x100}}).empty());                 // bus does not fit in a byte
 }
 
+void highland_mapper_uses_per_bus_dbcs() {
+    std::string chDbc = readFile(std::string(DBC_DIR) + "/highland_ch.dbc");
+    std::string vehDbc = readFile(std::string(DBC_DIR) + "/highland_veh.dbc");
+    CHECK(!chDbc.empty() && !vehDbc.empty());
+
+    auto chIds = messageIds(chDbc);
+    auto vehIds = messageIds(vehDbc);
+
+    CANParsers cp;
+    cp.addBus(0, chDbc);
+    cp.addBus(1, vehDbc);
+    cp.buildCache();
+
+    TeslaMapper mapper;
+    Subs subs = probeCanSubscriptions(cp, mapper);
+
+    auto has = [&](int bus, const std::map<std::string, uint32_t>& ids, const std::string& msg) {
+        auto it = ids.find(msg);
+        if (it == ids.end()) return false;
+        return std::find(subs.begin(), subs.end(), std::make_pair(bus, it->second)) != subs.end();
+    };
+
+    // CH-only messages subscribed on bus 0, not bus 1.
+    for (const char* m : {"DI_speed", "DAS_status", "DAS_status2", "APP_trafficControl"}) {
+        CHECK(has(0, chIds, m));
+        CHECK(!has(1, chIds, m));
+    }
+    // VEH-only messages subscribed on bus 1, not bus 0 (including climate, steering, gear).
+    for (const char* m : {"DI_systemStatus", "SCCM_steeringAngleSensor", "UI_hvacRequest",
+                          "BMS_hvBusStatus", "BMS_powerAvailable", "BMS_energyStatus",
+                          "BMS_bmbMinMax", "DI_odometerStatus", "VCLEFT_doorStatus",
+                          "VCRIGHT_doorStatus", "VCLEFT_liftgateStatus", "VCFRONT_status",
+                          "VCLEFT_switchStatus", "VCLEFT_lightStatus", "VCRIGHT_lightStatus",
+                          "UI_ambientLightingCtrls", "VIN_info", "VCSEC_TPMSData"}) {
+        CHECK(has(1, vehIds, m));
+        CHECK(!has(0, vehIds, m));
+    }
+    CHECK(std::is_sorted(subs.begin(), subs.end()));
+    CHECK(!encodeCanFilter(subs).empty());
+
+    // Verify decoding across both buses.
+    CarState cs;
+    // UI_hvacRequest (0x2F3 on VEH bus 1): left setpoint raw 14 -> 14*0.5 + 15 = 22.0 degC.
+    const uint8_t hvac[8] = {14, 16, 0, 0, 0, 0, 0, 0};
+    cp.updateFrame(1, vehIds.at("UI_hvacRequest"), hvac, sizeof(hvac));
+    // BMS_powerAvailable (0x252 on VEH bus 1): maxRegen=5000 (50 kW), maxDischarge=20000 (260 kW at 0.013).
+    const uint8_t pwr[8] = {0x88, 0x13, 0x20, 0x4E, 0, 0, 0, 0};
+    cp.updateFrame(1, vehIds.at("BMS_powerAvailable"), pwr, sizeof(pwr));
+    // UI_ambientLightingCtrls (0x679 on VEH bus 1, DLC 7): R=0x11, G=0x22, B=0x33, brightness=80.
+    const uint8_t amb[7] = {0, 0x11, 0x22, 0x33, 80, 0, 0};
+    cp.updateFrame(1, vehIds.at("UI_ambientLightingCtrls"), amb, sizeof(amb));
+    // APP_trafficControl (0x25D on CH bus 0, DLC 6): distance=42 m, light=3.
+    const uint8_t tc[6] = {0, 0, 42, 3, 0, 0};
+    cp.updateFrame(0, chIds.at("APP_trafficControl"), tc, sizeof(tc));
+
+    mapper.update(cp, cs);
+    CHECK(cs.acTemp == 22.0);
+    CHECK(cs.acTempRight == 23.0);
+    CHECK(cs.maxRegenPower == 50.0);
+    CHECK(cs.maxDischargePower == 260.0);
+    CHECK(cs.ambientLightingAvailable == 1);
+    CHECK(cs.ambientLightingColor == 0x112233);
+    CHECK(cs.ambientLightingBrightness == 80);
+    CHECK(cs.stopLineDist == 42.0);
+    CHECK(cs.trafficLightColor == 3.0);
+}
+
 }  // namespace
 
 int main() {
@@ -152,6 +219,7 @@ int main() {
     juniper_mapper_has_its_own_list();
     probing_does_not_disturb_decoding();
     filter_wire_format();
+    highland_mapper_uses_per_bus_dbcs();
 
     if (failures) {
         std::printf("%d check(s) failed\n", failures);

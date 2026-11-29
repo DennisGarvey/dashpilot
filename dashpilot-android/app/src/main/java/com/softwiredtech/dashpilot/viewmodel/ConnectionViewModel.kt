@@ -437,9 +437,10 @@ class ConnectionViewModel : ViewModel() {
             val prefs = context.getSharedPreferences(DASH_PREFS_NAME, Context.MODE_PRIVATE)
             val carModel = getCarModel(context)
             _carModel.value = carModel
-            val configFile = when {
-                carModel == CarModel.TESLA_JUNIPER -> "config_juniper.json"
-                else -> "config_dashkit.json"
+            val configFile = when (carModel) {
+                CarModel.TESLA_JUNIPER -> "config_juniper.json"
+                CarModel.TESLA_HIGHLAND -> "config_highland.json"
+                CarModel.TESLA_LEGACY -> "config_dashkit.json"
             }
             val profile = VehicleProfileLoader.loadProfile(context, vehicleName, configFile)
             val bridge = VehicleBridge()

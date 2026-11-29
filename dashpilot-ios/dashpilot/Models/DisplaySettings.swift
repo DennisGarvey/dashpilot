@@ -21,6 +21,7 @@ struct DisplaySettings {
 enum CarModel: Int, CaseIterable {
     case teslaLegacy = 0
     case teslaJuniper = 1
+    case teslaHighland = 2
 }
 
 extension DisplaySettings {

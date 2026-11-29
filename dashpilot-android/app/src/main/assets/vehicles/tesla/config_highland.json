@@ -1,0 +1,8 @@
+{
+  "name": "Tesla Model 3 (Highland)",
+  "type": "tesla_highland",
+  "buses": [
+    { "index": 0, "dbc": "highland_ch.dbc" },
+    { "index": 1, "dbc": "highland_veh.dbc" }
+  ]
+}

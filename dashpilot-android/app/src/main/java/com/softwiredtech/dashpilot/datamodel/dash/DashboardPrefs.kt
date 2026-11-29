@@ -157,7 +157,8 @@ fun setPinnedControl(context: Context, id: String?) {
  */
 enum class CarModel(val id: Int) {
     TESLA_LEGACY(0),
-    TESLA_JUNIPER(1);
+    TESLA_JUNIPER(1),
+    TESLA_HIGHLAND(2);
 
     companion object {
         fun fromId(id: Int): CarModel = entries.firstOrNull { it.id == id } ?: DEFAULT_CAR_MODEL

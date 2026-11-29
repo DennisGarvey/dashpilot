@@ -187,6 +187,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 8) {
             sectionTitle("Car")
             carModelOption(.teslaLegacy, name: "Model 3 / Model Y", years: "Model years 2019–2024")
+            carModelOption(.teslaHighland, name: "Model 3 Highland", years: "Model year 2024 and newer")
             carModelOption(.teslaJuniper, name: "Model Y Juniper", years: "Model year 2025 and newer")
             Spacer().frame(height: 8)
         }

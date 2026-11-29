@@ -16,13 +16,24 @@
 class TeslaVinUpdater {
 public:
     void update(const CANParsers& cp, CarState& cs) {
+        updateImpl(cp, cs, false);
+    }
+
+    void updateBySignal(const CANParsers& cp, CarState& cs) {
+        updateImpl(cp, cs, true);
+    }
+
+private:
+    void updateImpl(const CANParsers& cp, CarState& cs, bool bySignal) {
         if (seen_ == kAllSegments) return;
         for (size_t i = 0; i < kSegments.size(); i++) {
             if (seen_ & (1u << i)) continue;
             const Segment& seg = kSegments[i];
 
             uint64_t raw;
-            if (!cp.getRaw(1, "VIN_info", seg.signal, &raw)) continue;
+            bool ok = bySignal ? cp.getRaw(seg.signal, &raw)
+                               : cp.getRaw(1, "VIN_info", seg.signal, &raw);
+            if (!ok) continue;
 
             char chars[7];
             for (int b = 0; b < 7; b++) chars[b] = static_cast<char>(raw >> (8 * b));
@@ -39,8 +50,6 @@ public:
             std::memcpy(cs.vin, pending_, CarState::VIN_LENGTH);
         }
     }
-
-private:
     struct Segment {
         const char* signal;
         int textStart;   // first payload byte; earlier bytes must be zero
@@ -275,6 +284,119 @@ public:
     }
 
 private:
+    BlinkerHold leftBlinkerHold_;
+    BlinkerHold rightBlinkerHold_;
+    TeslaVinUpdater vin_;
+};
+
+// Bus- and message-agnostic Tesla mapper: resolves every signal by name from
+// the loaded per-bus DBC configuration (e.g. CH on bus 0, VEH on bus 1), so
+// bus/message moves between Tesla variants require only DBC/config updates.
+class TeslaMapper : public CarStateMapper {
+public:
+    void update(const CANParsers& cp, CarState& cs) override {
+        cs.egoSteeringAngle = cp.get("SCCM_steeringAngle");
+        cs.gear = cp.get("DI_gear");
+        cs.egoSpeed = cp.get("DI_uiSpeed");
+        if (cp.hasSignal("DI_cruiseState")) {
+            cs.adasOn = cp.get("DI_cruiseState") == 2.0 ? 1.0 : 0.0;
+        } else {
+            cs.adasOn = cp.get("DAS_lssState") >= 2.0 ? 1.0 : 0.0;
+        }
+        cs.accSetSpeed = getFirst(cp, "DAS_accSpeedLimit", "DI_digitalSpeed");
+
+        cs.leftBlindSpot = cp.get("DAS_blindSpotRearLeft");
+        cs.rightBlindSpot = cp.get("DAS_blindSpotRearRight");
+        cs.fusedSpeedLimit = cp.get("DAS_fusedSpeedLimit");
+        cs.trafficLightColor = getFirst(cp, "APP_tcControlLightState", "DAS_trafficLightColor");
+        cs.stopLineDist = getFirst(cp, "APP_tcControlDistance", "DAS_stopLineDist");
+
+        cs.leftBlinker = leftBlinkerHold_.update(cp.get("VCLEFT_turnSignalStatus"));
+        cs.rightBlinker = rightBlinkerHold_.update(cp.get("VCRIGHT_turnSignalStatus"));
+
+        if (static_cast<int>(cp.get("VCFRONT_statusIndex")) == 0) {
+            cs.anyDoorOpen = cp.get("VCFRONT_anyDoorOpen");
+            cs.frunkOpen = latchOpen(cp.get("VCFRONT_frunkLatchStatus"));
+        }
+        if (static_cast<int>(cp.get("VCLEFT_switchStatusIndex")) == 0) {
+            cs.buckleStatus = cp.get("VCLEFT_frontBuckleSwitch") == 2.0 ? 1.0 : 0.0;
+        }
+
+        cs.doorOpenFL = latchOpen(cp.get("VCLEFT_frontLatchStatus"));
+        cs.doorOpenRL = latchOpen(cp.get("VCLEFT_rearLatchStatus"));
+        cs.doorOpenFR = latchOpen(cp.get("VCRIGHT_frontLatchStatus"));
+        cs.doorOpenRR = latchOpen(cp.get("VCRIGHT_rearLatchStatus"));
+        cs.trunkOpen = latchOpen(cp.get("VCRIGHT_trunkLatchStatus"));
+        if (static_cast<int>(cp.get("VCLEFT_liftgateStatusIndex")) == 1) {
+            cs.trunkPosition = std::max(0.0, cp.get("VCLEFT_liftgatePosition"));
+        }
+
+        cs.acTemp = cp.get("UI_hvacReqTempSetpointLeft");
+        cs.acTempRight = cp.get("UI_hvacReqTempSetpointRight");
+        cs.hvacFanLevel = cp.get("UI_hvacReqBlowerSegment");
+        cs.hvacPowerState = cp.get("UI_hvacReqUserPowerState");
+        cs.hvacAcMode = cp.get("UI_hvacReqACDisable");
+        cs.hvacRecirc = cp.get("UI_hvacReqRecirc");
+        cs.hvacKeepClimateOn = cp.get("UI_hvacReqKeepClimateOn");
+
+        int energyMux = static_cast<int>(getFirst(cp, "BMS_energyStatusIndex", "BMS_energyStatusMultiplexer"));
+        if (energyMux == 0) {
+            cs.fullPackEnergy = cp.get("BMS_nominalFullPackEnergy");
+            cs.nominalEnergyRemaining = cp.get("BMS_nominalEnergyRemaining");
+        } else if (energyMux == 1) {
+            cs.energyBuffer = cp.get("BMS_energyBuffer");
+        }
+        cs.maxRegenPower = cp.get("BMS_maxRegenPower");
+        cs.maxDischargePower = cp.get("BMS_maxDischargePower");
+        cs.packVoltage = getFirst(cp, "BMS_packVoltage", "BMS_dcLinkVoltage");
+        cs.packCurrent = cp.get("BMS_packCurrent");
+        cs.powerLevel = powerLevel(cs);
+        if (static_cast<int>(cp.get("BMS_bmbMinMaxMultiplexer")) == 0) {
+            cs.packTMin = cp.get("BMS_thermistorTMin");
+            cs.packTMax = cp.get("BMS_thermistorTMax");
+        }
+        cs.odometer = cp.get("DI_odometer");
+
+        uint64_t brightness = 0;
+        if (cp.getRaw("UI_ambientLightingBrightness", &brightness, 7) ||
+            cp.getRaw("UI_rgbBrightnessLevel", &brightness, 7)) {
+            const auto red = static_cast<uint32_t>(getFirst(cp, "UI_ambientLightingRed", "UI_rgbLightingColorHexRed"));
+            const auto green = static_cast<uint32_t>(getFirst(cp, "UI_ambientLightingGreen", "UI_rgbLightingColorHexGreen"));
+            const auto blue = static_cast<uint32_t>(getFirst(cp, "UI_ambientLightingBlue", "UI_rgbLightingColorHexBlue"));
+            cs.ambientLightingColor = (red << 16) | (green << 8) | blue;
+            cs.ambientLightingBrightness = brightness;
+            cs.ambientLightingAvailable = 1;
+        }
+
+        vin_.updateBySignal(cp, cs);
+
+        uint64_t tpmsIndex = 0;
+        if (cp.getRaw("VCSEC_TPMSDataIndex", &tpmsIndex)) {
+            if (tpmsIndex == 5) {
+                double* pressures[4] = {&cs.tpmsPressureFL, &cs.tpmsPressureFR, &cs.tpmsPressureRL, &cs.tpmsPressureRR};
+                static const char* const kP[4] = {"FL", "FR", "RL", "RR"};
+                for (int w = 0; w < 4; w++) {
+                    double v = getFirst(cp,
+                        std::string("VCSEC_TPMSPressure") + kP[w],
+                        std::string("VCSEC_TPMSLastKnownPressure") + kP[w]);
+                    if (v >= 0.5 && v < 6.36) *pressures[w] = v;
+                }
+            } else if (tpmsIndex <= 3) {
+                double* tempOfMux[4] = {&cs.tpmsTempRR, &cs.tpmsTempRL, &cs.tpmsTempFR, &cs.tpmsTempFL};
+                double t = cp.get("VCSEC_TPMSTemperature" + std::to_string(tpmsIndex));
+                if (t < 214.5) *tempOfMux[tpmsIndex] = t;
+                double* battOfMux[4] = {&cs.tpmsBattRR, &cs.tpmsBattRL, &cs.tpmsBattFR, &cs.tpmsBattFL};
+                double v = cp.get("VCSEC_TPMSBatVoltage" + std::to_string(tpmsIndex));
+                if (v < 4.045) *battOfMux[tpmsIndex] = v;
+            }
+        }
+    }
+
+private:
+    static double getFirst(const CANParsers& cp, const std::string& primary, const std::string& fallback) {
+        return cp.hasSignal(primary) ? cp.get(primary) : cp.get(fallback);
+    }
+
     BlinkerHold leftBlinkerHold_;
     BlinkerHold rightBlinkerHold_;
     TeslaVinUpdater vin_;

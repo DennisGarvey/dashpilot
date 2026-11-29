@@ -12,6 +12,7 @@
 inline std::unique_ptr<CarStateMapper> createMapper(const std::string& vehicleType) {
     if (vehicleType == "dashkit") return std::make_unique<TeslaDashKitMapper>();
     if (vehicleType == "tesla_juniper") return std::make_unique<TeslaJuniperMapper>();
+    if (vehicleType == "tesla" || vehicleType == "tesla_highland") return std::make_unique<TeslaMapper>();
     return nullptr;
 }
 

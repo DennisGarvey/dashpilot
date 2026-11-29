@@ -136,9 +136,19 @@ final class ConnectionViewModel {
             }
         }
 
-        let ds = DisplaySettings.carModel == .teslaJuniper
-            ? DashKitDataSource(manager: manager, vehicleType: "tesla_juniper", dbcResource: "new_gen_juniper")
-            : DashKitDataSource(manager: manager)
+        let ds: DashKitDataSource
+        switch DisplaySettings.carModel {
+        case .teslaJuniper:
+            ds = DashKitDataSource(manager: manager, vehicleType: "tesla_juniper", dbcResource: "new_gen_juniper")
+        case .teslaHighland:
+            ds = DashKitDataSource(
+                manager: manager,
+                vehicleType: "tesla_highland",
+                busDbcResources: [(0, "highland_ch"), (1, "highland_veh")]
+            )
+        case .teslaLegacy:
+            ds = DashKitDataSource(manager: manager)
+        }
         dataSource = ds
         ds.connect(address: "")
         startStreaming(ds, resyncDashKit: true)

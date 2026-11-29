@@ -21,16 +21,19 @@ public:
         busDbcFiles_[busIndex] = new DBCFile("bus_" + std::to_string(busIndex), dbcContent);
     }
 
-    // Pre-resolve all (msgName, sigName) pairs per bus to avoid expensive runtime lookups.
-    // Must be called once after all addBus() calls.
+    // Pre-resolve all (msgName, sigName) pairs per bus and signal-name -> bus entries
+    // to avoid expensive runtime lookups. Must be called once after all addBus() calls.
     void buildCache() {
         busSignalCache_.clear();
+        signalCache_.clear();
         for (const auto& [busIdx, dbc] : busDbcFiles_) {
-            auto& cache = busSignalCache_[busIdx & 3];
+            int maskedBus = busIdx & 3;
+            auto& cache = busSignalCache_[maskedBus];
             for (const auto& [addr, msg] : dbc->getMessages()) {
                 for (const auto* sig : msg.getSignals()) {
                     std::string key = msg.name + "::" + sig->name;
                     cache[key] = { msg.address, sig };
+                    signalCache_[sig->name].push_back({ maskedBus, msg.address, sig });
                 }
             }
         }
@@ -80,6 +83,52 @@ public:
         return cached.signal->getRawBits(frameIt->second.data(), frameIt->second.size(), out);
     }
 
+    // Bus- and message-agnostic signal lookup driven by the loaded DBC configuration.
+    // When recording subscriptions, every (bus, address) whose DBC defines sigName
+    // is recorded. At runtime, returns the first entry with a received frame.
+    double get(const std::string& sigName) const {
+        auto it = signalCache_.find(sigName);
+        if (it == signalCache_.end()) return 0.0;
+
+        if (recording_) {
+            for (const auto& entry : it->second) {
+                used_.insert(frameKey(entry.bus, entry.address));
+            }
+        }
+        for (const auto& entry : it->second) {
+            auto frameIt = latestFrames_.find(frameKey(entry.bus, entry.address));
+            if (frameIt == latestFrames_.end()) continue;
+            double value = 0.0;
+            if (entry.signal->getValue(frameIt->second.data(), frameIt->second.size(), &value)) {
+                return value;
+            }
+        }
+        return 0.0;
+    }
+
+    bool getRaw(const std::string& sigName, uint64_t* out, size_t minLength = 0) const {
+        auto it = signalCache_.find(sigName);
+        if (it == signalCache_.end()) return false;
+
+        if (recording_) {
+            for (const auto& entry : it->second) {
+                used_.insert(frameKey(entry.bus, entry.address));
+            }
+        }
+        for (const auto& entry : it->second) {
+            auto frameIt = latestFrames_.find(frameKey(entry.bus, entry.address));
+            if (frameIt == latestFrames_.end() || frameIt->second.size() < minLength) continue;
+            if (entry.signal->getRawBits(frameIt->second.data(), frameIt->second.size(), out)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool hasSignal(const std::string& sigName) const {
+        return signalCache_.find(sigName) != signalCache_.end();
+    }
+
     // Subscription discovery (see car/can_subscriptions.h): between begin and
     // end, every message a get()/getRaw() resolves in the DBC is remembered,
     // whether or not a frame for it has arrived. Returns (bus, address) pairs
@@ -106,6 +155,12 @@ private:
         const cabana::Signal* signal;
     };
 
+    struct BusSignal {
+        int bus;
+        uint32_t address;
+        const cabana::Signal* signal;
+    };
+
     static inline uint64_t frameKey(int bus, uint32_t address) {
         return (static_cast<uint64_t>(bus & 3) << 32) | address;
     }
@@ -113,6 +168,7 @@ private:
     std::map<int, DBCFile*> busDbcFiles_;
     std::map<uint64_t, std::vector<uint8_t>> latestFrames_;
     std::map<int, std::unordered_map<std::string, CachedSignal>> busSignalCache_;
+    std::unordered_map<std::string, std::vector<BusSignal>> signalCache_;
     mutable bool recording_ = false;
     mutable std::set<uint64_t> used_;
 };

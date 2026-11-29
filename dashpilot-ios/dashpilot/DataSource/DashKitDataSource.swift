@@ -13,7 +13,7 @@ final class DashKitDataSource: IDataSource {
 
     private let manager: DashKitBleManager
     private let vehicleType: String
-    private let dbcResource: String
+    private let busDbcResources: [(bus: Int, resource: String)]
 
     private var continuation: AsyncStream<CarState>.Continuation?
     let incomingMessages: AsyncStream<CarState>
@@ -28,7 +28,18 @@ final class DashKitDataSource: IDataSource {
     init(manager: DashKitBleManager, vehicleType: String = "dashkit", dbcResource: String = "bus_1_tesla_vehicle") {
         self.manager = manager
         self.vehicleType = vehicleType
-        self.dbcResource = dbcResource
+        self.busDbcResources = [(0, dbcResource), (1, dbcResource)]
+        var capturedContinuation: AsyncStream<CarState>.Continuation?
+        incomingMessages = AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
+            capturedContinuation = continuation
+        }
+        self.continuation = capturedContinuation
+    }
+
+    init(manager: DashKitBleManager, vehicleType: String, busDbcResources: [(bus: Int, resource: String)]) {
+        self.manager = manager
+        self.vehicleType = vehicleType
+        self.busDbcResources = busDbcResources
         var capturedContinuation: AsyncStream<CarState>.Continuation?
         incomingMessages = AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
             capturedContinuation = continuation
@@ -38,18 +49,16 @@ final class DashKitDataSource: IDataSource {
 
     /// `address` is unused — DashKit is found by BLE scan, not by IP.
     func connect(address: String) {
-        // Both DashKit buses share one DBC (config_dashkit.json /
-        // config_juniper.json on Android); the mapper reads buses 0 and 1.
         var dbcContents: [String] = []
         var busIndices: [CInt] = []
-        for bus in [0, 1] {
-            guard let url = Bundle.main.url(forResource: dbcResource, withExtension: "dbc"),
+        for entry in busDbcResources {
+            guard let url = Bundle.main.url(forResource: entry.resource, withExtension: "dbc"),
                   let content = try? String(contentsOf: url) else {
-                print("[DashKitDataSource] failed to load \(dbcResource).dbc")
+                print("[DashKitDataSource] failed to load \(entry.resource).dbc")
                 continue
             }
             dbcContents.append(content)
-            busIndices.append(CInt(bus))
+            busIndices.append(CInt(entry.bus))
         }
         decoder = dbcContents.withCStringArray { dbcPtrs in
             busIndices.withUnsafeBufferPointer { busBuf in

@@ -1,0 +1,220 @@
+VERSION "2026.26.6.5-highland-veh"
+
+NS_ :
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: BMS CC CP DI EPBR GTW PCS SCCM VCFRONT VCLEFT VCRIGHT VCSEC VEH X
+
+BO_ 258 VCLEFT_doorStatus: 8 VCLEFT
+ SG_ VCLEFT_frontLatchStatus : 14|4@1+ (1,0) [1|15] "" Vector__XXX
+ SG_ VCLEFT_rearLatchStatus : 18|4@1+ (1,0) [1|15] "" Vector__XXX
+
+BO_ 259 VCRIGHT_doorStatus: 8 VCRIGHT
+ SG_ VCRIGHT_frontLatchStatus : 14|4@1+ (1,0) [1|15] "" Vector__XXX
+ SG_ VCRIGHT_rearLatchStatus : 18|4@1+ (1,0) [1|15] "" Vector__XXX
+ SG_ VCRIGHT_trunkLatchStatus : 56|4@1+ (1,0) [1|15] "" Vector__XXX
+
+BO_ 280 DI_systemStatus: 8 DI
+ SG_ DI_gear : 21|3@1+ (1,0) [0|7] "" Vector__XXX
+
+BO_ 297 SCCM_steeringAngleSensor: 8 SCCM
+ SG_ SCCM_steeringAngle : 16|14@1+ (0.1,-819.2) [-819.2|819] "deg" Vector__XXX
+
+BO_ 306 BMS_hvBusStatus: 6 BMS
+ SG_ BMS_dcLinkVoltage : 0|16@1+ (0.01,0) [0|655.35] "V" Vector__XXX
+ SG_ BMS_packCurrent : 16|16@1- (-0.1,0) [-3276.7|3276.7] "A" Vector__XXX
+
+BO_ 317 CP_chargeStatus: 6 CP
+ SG_ CP_powerTransferStatus : 0|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ CP_evseAcCurrentLimit : 8|8@1+ (0.5,0) [0|127.5] "A" Vector__XXX
+ SG_ CP_evseChargeType : 40|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 322 VCLEFT_liftgateStatus: 8 VCLEFT
+ SG_ VCLEFT_liftgateStatusIndex M : 0|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ VCLEFT_liftgatePosition m1 : 21|7@1- (1,46) [-5|95] "deg" Vector__XXX
+
+BO_ 530 BMS_status: 8 BMS
+ SG_ BMS_batteryInputPower : 14|16@1+ (0.05,0) [0|3276.7] "kW" Vector__XXX
+
+BO_ 537 VCSEC_TPMSData: 7 VCSEC
+ SG_ VCSEC_TPMSDataIndex M : 0|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ VCSEC_TPMSTemperature0 m0 : 24|8@1+ (1,-40) [-40|214] "degC" Vector__XXX
+ SG_ VCSEC_TPMSBatVoltage0 m0 : 32|8@1+ (0.01,1.5) [1.5|4.04] "V" Vector__XXX
+ SG_ VCSEC_TPMSTemperature1 m1 : 24|8@1+ (1,-40) [-40|214] "degC" Vector__XXX
+ SG_ VCSEC_TPMSBatVoltage1 m1 : 32|8@1+ (0.01,1.5) [1.5|4.04] "V" Vector__XXX
+ SG_ VCSEC_TPMSTemperature2 m2 : 24|8@1+ (1,-40) [-40|214] "degC" Vector__XXX
+ SG_ VCSEC_TPMSBatVoltage2 m2 : 32|8@1+ (0.01,1.5) [1.5|4.04] "V" Vector__XXX
+ SG_ VCSEC_TPMSTemperature3 m3 : 24|8@1+ (1,-40) [-40|214] "degC" Vector__XXX
+ SG_ VCSEC_TPMSBatVoltage3 m3 : 32|8@1+ (0.01,1.5) [1.5|4.04] "V" Vector__XXX
+ SG_ VCSEC_TPMSLastKnownPressureFL m5 : 16|8@1+ (0.025,0) [0|6.35] "bar" Vector__XXX
+ SG_ VCSEC_TPMSLastKnownPressureFR m5 : 24|8@1+ (0.025,0) [0|6.35] "bar" Vector__XXX
+ SG_ VCSEC_TPMSLastKnownPressureRL m5 : 32|8@1+ (0.025,0) [0|6.35] "bar" Vector__XXX
+ SG_ VCSEC_TPMSLastKnownPressureRR m5 : 40|8@1+ (0.025,0) [0|6.35] "bar" Vector__XXX
+
+BO_ 594 BMS_powerAvailable: 8 BMS
+ SG_ BMS_maxRegenPower : 0|16@1+ (0.01,0) [0|655.35] "kW" Vector__XXX
+ SG_ BMS_maxDischargePower : 16|16@1+ (0.013,0) [0|850] "kW" Vector__XXX
+
+BO_ 612 PCS_chgLineStatus: 6 PCS
+ SG_ PCS_chgInputVoltage : 0|14@1+ (0.033,0) [0|540.639] "V" Vector__XXX
+ SG_ PCS_chgLineCurrent : 14|9@1+ (0.1,0) [0|50] "A" Vector__XXX
+ SG_ PCS_chgInputPower : 24|8@1+ (0.1,0) [0|20] "kW" Vector__XXX
+
+BO_ 658 BMS_socStatus: 8 BMS
+ SG_ BMS_socUI : 10|10@1+ (0.1,0) [0|100] "%" Vector__XXX
+ SG_ BMS_enoughEnergyForConvenienceFe : 40|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 659 UI_chassisControl: 8 GTW
+ SG_ UI_distanceUnits : 13|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 694 DI_chassisControlStatus: 3 DI
+ SG_ DI_vdcTelltaleFlash : 0|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DI_vdcTelltaleOn : 1|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DI_tcTelltaleFlash : 2|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DI_tcTelltaleOn : 3|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DI_vehicleHoldTelltaleOn : 13|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 737 VCFRONT_status: 8 VCFRONT
+ SG_ VCFRONT_statusIndex M : 0|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ VCFRONT_frunkLatchStatus m0 : 3|4@1+ (1,0) [1|15] "" Vector__XXX
+ SG_ VCFRONT_anyDoorOpen m0 : 50|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 744 EPBR_status: 8 EPBR
+ SG_ EPBR_telltale : 12|3@1+ (1,0) [0|6] "" Vector__XXX
+
+BO_ 755 UI_hvacRequest: 8 GTW
+ SG_ UI_hvacReqTempSetpointLeft : 0|5@1+ (0.5,15) [15|30.5] "degC" Vector__XXX
+ SG_ UI_hvacReqTempSetpointRight : 8|5@1+ (0.5,15) [15|30.5] "degC" Vector__XXX
+ SG_ UI_hvacReqBlowerSegment : 16|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ UI_hvacReqRecirc : 20|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ UI_hvacReqACDisable : 22|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ UI_hvacReqUserPowerState : 26|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ UI_hvacReqKeepClimateOn : 33|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 796 CC_chgStatus: 8 CC
+ SG_ CC_numPhases : 10|2@1+ (1,0) [1|3] "" Vector__XXX
+
+BO_ 801 VCFRONT_sensors: 8 VCFRONT
+ SG_ VCFRONT_tempAmbientFiltered : 40|8@1+ (0.5,-40) [-39.5|80] "degC" Vector__XXX
+
+BO_ 818 BMS_bmbMinMax: 6 BMS
+ SG_ BMS_bmbMinMaxMultiplexer M : 0|2@1+ (1,0) [0|2] "" Vector__XXX
+ SG_ BMS_thermistorTMax m0 : 16|8@1+ (0.5,-40) [-40|87.5] "degC" Vector__XXX
+ SG_ BMS_thermistorTMin m0 : 24|8@1+ (0.5,-40) [-40|87.5] "degC" Vector__XXX
+
+BO_ 826 UI_range: 8 GTW
+ SG_ UI_ratedRange : 0|10@1+ (1,0) [0|1023] "mi" Vector__XXX
+ SG_ UI_uSoe : 27|7@1+ (1,0) [0|127] "%" Vector__XXX
+
+BO_ 827 UI_powerEstimates: 6 GTW
+ SG_ UI_chargeTimeUntilTerminationPct : 16|11@1+ (1,0) [0|2046] "min" Vector__XXX
+
+BO_ 850 BMS_energyStatus: 8 BMS
+ SG_ BMS_energyStatusMultiplexer M : 0|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ BMS_nominalFullPackEnergy m0 : 16|16@1+ (0.02,0) [0|1310.68] "kWh" Vector__XXX
+ SG_ BMS_nominalEnergyRemaining m0 : 32|16@1+ (0.02,0) [0|1310.68] "kWh" Vector__XXX
+ SG_ BMS_energyBuffer m1 : 16|16@1+ (0.01,0) [0|655.34] "kWh" Vector__XXX
+
+BO_ 883 UI_gpsVehicleSpeed: 8 GTW
+ SG_ UI_mapSpeedLimitUnits : 46|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ UI_mppSpeedLimit : 48|5@1+ (5,0) [0|155] "kph/mph" Vector__XXX
+
+BO_ 950 DI_odometerStatus: 8 DI
+ SG_ DI_odometer : 0|32@1+ (0.001,0) [0|4294967.295] "km" Vector__XXX
+
+BO_ 962 VCLEFT_switchStatus: 8 VCLEFT
+ SG_ VCLEFT_switchStatusIndex M : 0|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ VCLEFT_frontBuckleSwitch m0 : 48|2@1+ (1,0) [1|3] "" Vector__XXX
+
+BO_ 991 UI_status2: 8 GTW
+ SG_ UI_displayInDarkMode : 22|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 994 VCLEFT_lightStatus: 8 VCLEFT
+ SG_ VCLEFT_turnSignalStatus : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 995 VCRIGHT_lightStatus: 5 VCRIGHT
+ SG_ VCRIGHT_turnSignalStatus : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ VCRIGHT_rearFogLightStatus : 8|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 1010 BMS_kwhCountersMultiplexed: 8 BMS
+ SG_ BMS_kwhCounter_Id M : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ BMS_acChargerKwhTotal m0 : 8|32@1+ (0.001,0) [0|268435.456] "KWh" Vector__XXX
+ SG_ BMS_dcChargerKwhTotal m1 : 8|32@1+ (0.001,0) [0|268435.456] "KWh" Vector__XXX
+
+BO_ 1013 VCFRONT_lighting: 8 VCFRONT
+ SG_ VCFRONT_indicatorLeftRequest : 0|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ VCFRONT_indicatorRightRequest : 2|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ VCFRONT_hazardLightRequest : 4|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ VCFRONT_highBeamControlState : 28|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ VCFRONT_lightingCoreState : 32|4@1+ (1,0) [0|14] "" Vector__XXX
+ SG_ VCFRONT_intHighBeamsFunctionStat : 36|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ VCFRONT_latchedHighBeamsFunction : 37|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ VCFRONT_frontFogFunctionState : 38|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ VCFRONT_turnIndicatorStalk : 40|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 1014 VCFRONT_lightStatus: 8 VCFRONT
+ SG_ VCFRONT_lowBeamLeftStatus : 0|2@1+ (1,0) [0|2] "" Vector__XXX
+ SG_ VCFRONT_lowBeamRightStatus : 2|2@1+ (1,0) [0|2] "" Vector__XXX
+ SG_ VCFRONT_highBeamLeftStatus : 4|2@1+ (1,0) [0|2] "" Vector__XXX
+ SG_ VCFRONT_highBeamRightStatus : 6|2@1+ (1,0) [0|2] "" Vector__XXX
+ SG_ VCFRONT_fogLeftStatus : 12|2@1+ (1,0) [0|2] "" Vector__XXX
+ SG_ VCFRONT_fogRightStatus : 14|2@1+ (1,0) [0|2] "" Vector__XXX
+ SG_ VCFRONT_parkLeftStatus : 26|2@1+ (1,0) [0|2] "" Vector__XXX
+ SG_ VCFRONT_parkRightStatus : 28|2@1+ (1,0) [0|2] "" Vector__XXX
+
+BO_ 1021 UI_autopilotControl: 8 GTW
+ SG_ UI_autopilotControlIndex M : 0|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ UI_enableFullSelfDriving m0 : 46|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ UI_autopilotDrivingProfile m2 : 60|3@1+ (1,0) [0|7] "" Vector__XXX
+
+BO_ 1029 VIN_info: 8 VEH
+ SG_ VIN_infoIndex M : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ VIN_A405 m16 : 8|56@1+ (1,0) [0|7.2057594038E+016] "" Vector__XXX
+ SG_ VIN_B405 m17 : 8|56@1+ (1,0) [0|7.2057594038E+016] "" Vector__XXX
+ SG_ VIN_C405 m18 : 8|56@1+ (1,0) [0|7.2057594038E+016] "" Vector__XXX
+
+BO_ 1657 UI_ambientLightingCtrls: 7 GTW
+ SG_ UI_rgbLightingColorHexRed : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ UI_rgbLightingColorHexGreen : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ UI_rgbLightingColorHexBlue : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ UI_rgbBrightnessLevel : 32|7@1+ (1,0) [0|100] "%" Vector__XXX
+
+BO_ 2047 GTW_carConfig: 8 GTW
+ SG_ GTW_carConfigMultiplexer M : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ GTW_rightHandDrive m1 : 11|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ GTW_exteriorColor m2 : 48|5@1+ (1,0) [0|31] "" Vector__XXX
+ SG_ GTW_mapRegion m3 : 8|4@1+ (1,0) [0|15] "" Vector__XXX
+
+CM_ "Model 3 Highland vehicle bus (bus 1).";
+CM_ BO_ 306 "BMS_packCurrent uses -0.1 scale so discharge is positive and regen is negative.";
+
+VAL_ 744 EPBR_telltale 7 "EPB_TELLTALE_SNA" 4 "EPB_TELLTALE_LAMP_RED_FLASH" 3 "EPB_TELLTALE_LAMP_AMBER_ON" 2 "EPB_TELLTALE_LAMP_RED_ON" 1 "EPB_TELLTALE_LAMP_RED_PARKED" 0 "EPB_TELLTALE_LAMP_OFF" ;
