@@ -106,6 +106,7 @@ typedef struct {
     double chargeMeterKwh;
     double telltaleBits;
     double vehicleSpeedKmh;
+    double rightHandDrive;
 } BridgeCarState;
 
 // Vehicle decoder

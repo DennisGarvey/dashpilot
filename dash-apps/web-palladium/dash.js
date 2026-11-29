@@ -536,6 +536,8 @@ function render(s) {
   const charging = s.charge != null;
   const takeover = s.driverWarning === "takeover";
   $("cluster").classList.toggle("park-view", parked && !charging);
+  $("cluster").classList.toggle("takeover-active", takeover);
+  $("cluster").classList.toggle("rhd", !!s.rightHandDrive);
   $("gears").hidden = charging;
   $("scene").hidden = takeover;
   $("takeover").hidden = !takeover;
@@ -548,6 +550,7 @@ function render(s) {
   $("cluster").classList.toggle("charging", charging);
   $("drive").hidden = charging;
   $("driveBadges").hidden = parked;
+  $("driveBadges").setAttribute("aria-hidden", takeover ? "true" : "false");
   $("charge").hidden = !charging;
   $("scene").classList.toggle("parked", parked);
   $("scene").classList.toggle("guided", autopilot || fsd);
@@ -578,7 +581,7 @@ function render(s) {
   } else {
     write("speed", finite(s.speed) ? Math.round(s.speed) : "—");
   }
-  write("units", holding ? "HOLD" : s.units);
+  write("units", holding ? "HOLD" : s.units === "mph" ? "MPH" : s.units);
   write("secondary", !holding && finite(s.speed) && s.mapUnits && s.mapUnits !== s.units
     ? display(speedIn(s.speed, s.units, s.mapUnits), s.mapUnits) : "");
   const autosteerReady = s.assist === "ready";
@@ -600,7 +603,7 @@ function render(s) {
   $("sign").classList.toggle("three-digits", Math.round(s.limit) >= 100);
   write("limit", finite(s.limit) ? Math.round(s.limit) : "—");
   $("sign").setAttribute("aria-label", "Posted speed limit " + display(s.limit, s.mapUnits ?? s.units));
-  renderPower(charging ? undefined : parked ? { used: 0 } : s.power ?? {});
+  renderPower(charging || parked ? undefined : s.power ?? {});
 
   $("turnArrows").classList.toggle("signals-flash", !!(s.lamps?.left || s.lamps?.right));
   for (const [key, id] of [["left", "turnArrowLeft"], ["right", "turnArrowRight"]]) {
@@ -742,6 +745,7 @@ function fromDashPilot(raw) {
     imperial: raw.isImperial, currentTime: raw.currentTime,
     darkMode: [0, 1, false, true].includes(raw.displayInDarkMode) ? !!raw.displayInDarkMode : raw.darkMode,
     exteriorColor: raw.exteriorColor,
+    rightHandDrive: raw.rightHandDrive === 1 || raw.rightHandDrive === true,
     enoughEnergyForConvenienceFeatures: raw.enoughEnergyForConvenienceFeatures ?? raw.BMS_enoughEnergyForConvenienceFe,
     outside: raw.ambientTempC > -100 ? (raw.isImperial ? raw.ambientTempC * 1.8 + 32 : raw.ambientTempC) : undefined,
     showCarBattery: raw.showCarBattery,
@@ -756,7 +760,7 @@ const nativeKeys = [
   "fullPackEnergy", "powerLevel", "currentTime",
   "speedCameraDistance", "changingLane", "dataSourceType", "distanceUnits", "mapSpeedUnits", "mapRegion",
   "mapLimit", "market", "fsdEnabled", "autosteerAvailable", "autopilotState", "autopilotAborting", "autopilotHandsOnState", "handsOnReason", "attentionBasedDriverMonitorOn", "drivingProfile", "ambientTempC", "darkMode", "displayInDarkMode", "exteriorColor", "enoughEnergyForConvenienceFeatures",
-  "uiSpeedUnits", "soc", "chargeTransferState", "chargeType", "chargeMinutes", "chargeVolts", "chargeAmps", "chargeInputKw", "evseAcCurrentLimit", "chargePhases", "batteryInputKw", "telltaleBits"
+  "uiSpeedUnits", "soc", "chargeTransferState", "chargeType", "chargeMinutes", "chargeVolts", "chargeAmps", "chargeInputKw", "evseAcCurrentLimit", "chargePhases", "batteryInputKw", "telltaleBits", "rightHandDrive"
 ];
 
 let live = false;
@@ -816,7 +820,7 @@ function demo() {
     charge: plugged ? { kind: dc ? "dc" : "ac", rangeRateMiles: dc ? 410 : 13, volts: dc ? 392 : 240,
       amps: dc ? 310 : 16, evseAcCurrentLimit: dc ? undefined : 32, kw: dc ? 121.5 : 3.84,
       minutes: dc ? 14 : 95 } : undefined,
-    soc, enoughEnergyForConvenienceFeatures: Number($("demoConvenienceEnergy").value), darkMode: $("demoDarkMode").checked, exteriorColor: Number($("demoPaint").value), imperial, outside: imperial ? 61 : 16,
+    soc, enoughEnergyForConvenienceFeatures: Number($("demoConvenienceEnergy").value), darkMode: $("demoDarkMode").checked, rightHandDrive: $("demoRhd")?.checked, exteriorColor: Number($("demoPaint").value), imperial, outside: imperial ? 61 : 16,
   });
   for (const button of document.querySelectorAll("[data-mode]")) {
     button.setAttribute("aria-pressed", button.dataset.mode === mode);

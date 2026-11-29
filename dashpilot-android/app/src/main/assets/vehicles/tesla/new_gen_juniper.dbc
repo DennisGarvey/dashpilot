@@ -571,6 +571,7 @@ BO_ 658 BMS_socStatus: 8 BMS
 
 BO_ 2047 GTW_carConfig: 8 GTW
  SG_ GTW_carConfigMultiplexer M : 0|8@1+ (1,0) [0|255] "" X
+ SG_ GTW_rightHandDrive m1 : 11|1@1+ (1,0) [0|1] "" X
  SG_ GTW_exteriorColor m2 : 48|5@1+ (1,0) [0|31] "" X
  SG_ GTW_mapRegion m3 : 8|4@1+ (1,0) [0|15] "" Vector__XXX
 

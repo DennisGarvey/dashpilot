@@ -101,6 +101,7 @@ data class CarState(
     val chargeMeterKwh: Double = -1.0,
     val telltaleBits: Double = 0.0,
     val vehicleSpeedKmh: Double = -1.0,
+    val rightHandDrive: Int = -1,
 ) {
     fun toImperial(): CarState = copy(
         odometer = odometer * KM_TO_MILES,

@@ -122,8 +122,9 @@ struct CarState {
     double chargeMeterKwh = -1;
     double telltaleBits = 0;
     double vehicleSpeedKmh = -1;
+    double rightHandDrive = -1;
     static constexpr size_t INSTRUMENT_OFFSET = DISPLAY_OFFSET + 3;
-    static constexpr size_t FIELD_COUNT = INSTRUMENT_OFFSET + 26;
+    static constexpr size_t FIELD_COUNT = INSTRUMENT_OFFSET + 27;
 
     void toArray(double* out) const {
         // Party bus
@@ -230,5 +231,6 @@ struct CarState {
         out[INSTRUMENT_OFFSET + 23] = chargeMeterKwh;
         out[INSTRUMENT_OFFSET + 24] = telltaleBits;
         out[INSTRUMENT_OFFSET + 25] = vehicleSpeedKmh;
+        out[INSTRUMENT_OFFSET + 26] = rightHandDrive;
     }
 };

@@ -69,6 +69,7 @@ struct CarState: Codable {
     var chargeMeterKwh: Double = -1
     var telltaleBits: Double = 0
     var vehicleSpeedKmh: Double = -1
+    var rightHandDrive: Int = -1
 
     // Openpilot state
     var madsActive: Bool = false
@@ -167,6 +168,7 @@ struct CarState: Codable {
         chargeMeterKwh = bridge.chargeMeterKwh
         telltaleBits = bridge.telltaleBits
         vehicleSpeedKmh = bridge.vehicleSpeedKmh
+        rightHandDrive = Int(bridge.rightHandDrive)
         madsActive = bridge.madsActive > 0
         selfdriveActive = bridge.selfdriveActive > 0
         experimentalMode = bridge.experimentalMode > 0
@@ -280,6 +282,7 @@ struct CarState: Codable {
         chargeMeterKwh = try c.decodeIfPresent(Double.self, forKey: .chargeMeterKwh) ?? -1
         telltaleBits = try c.decodeIfPresent(Double.self, forKey: .telltaleBits) ?? 0
         vehicleSpeedKmh = try c.decodeIfPresent(Double.self, forKey: .vehicleSpeedKmh) ?? -1
+        rightHandDrive = try c.decodeIfPresent(Int.self, forKey: .rightHandDrive) ?? -1
         madsActive           = try c.decodeIfPresent(Bool.self,  forKey: .madsActive)           ?? false
         selfdriveActive      = try c.decodeIfPresent(Bool.self,  forKey: .selfdriveActive)      ?? false
         experimentalMode     = try c.decodeIfPresent(Bool.self,  forKey: .experimentalMode)     ?? false

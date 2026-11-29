@@ -142,9 +142,9 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 29FF82492F72C9C700D48E9A /* Build configuration list for PBXNativeTarget "dashpilot" */;
 			buildPhases = (
+				295FE6812F8A498F002E75E9 /* ShellScript */,
 				29FF823A2F72C9C400D48E9A /* Sources */,
 				29FF823B2F72C9C400D48E9A /* Frameworks */,
-				295FE6812F8A498F002E75E9 /* ShellScript */,
 				29FF823C2F72C9C400D48E9A /* Resources */,
 			);
 			buildRules = (
@@ -214,6 +214,7 @@
 /* Begin PBXShellScriptBuildPhase section */
 		295FE6812F8A498F002E75E9 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
@@ -224,6 +225,18 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
+				"$(SRCROOT)/dashpilot/Assets.xcassets/preview_ambient.imageset/preview_ambient.jpg",
+				"$(SRCROOT)/dashpilot/Assets.xcassets/preview_analog.imageset/preview_analog.jpg",
+				"$(SRCROOT)/dashpilot/Assets.xcassets/preview_compose.imageset/preview_compose.jpg",
+				"$(SRCROOT)/dashpilot/Assets.xcassets/preview_felina.imageset/preview_felina.jpg",
+				"$(SRCROOT)/dashpilot/Assets.xcassets/preview_halo.imageset/preview_halo.jpg",
+				"$(SRCROOT)/dashpilot/Assets.xcassets/preview_monte-carlo.imageset/preview_monte-carlo.jpg",
+				"$(SRCROOT)/dashpilot/Assets.xcassets/preview_palladium.imageset/preview_palladium.jpg",
+				"$(SRCROOT)/dashpilot/Assets.xcassets/preview_parabellum.imageset/preview_parabellum.jpg",
+				"$(SRCROOT)/dashpilot/Assets.xcassets/preview_retro.imageset/preview_retro.jpg",
+				"$(SRCROOT)/dashpilot/Assets.xcassets/preview_rive.imageset/preview_rive.jpg",
+				"$(SRCROOT)/dashpilot/Assets.xcassets/preview_vanilla-v2.imageset/preview_vanilla-v2.jpg",
+				"$(SRCROOT)/dashpilot/Assets.xcassets/preview_vanilla.imageset/preview_vanilla.jpg",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;

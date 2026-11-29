@@ -140,6 +140,7 @@ class CanFrameDecoder(
                 chargeMeterKwh = values.getOrNull(87) ?: -1.0,
                 telltaleBits = values.getOrNull(88) ?: 0.0,
                 vehicleSpeedKmh = values.getOrNull(89) ?: -1.0,
+                rightHandDrive = values.getOrNull(90)?.toInt() ?: -1,
             )
         }
 

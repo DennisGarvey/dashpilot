@@ -78,7 +78,7 @@ header{border-bottom:1px solid var(--line);padding:0 2px 12px;margin-bottom:0}
 .parked .car .port{left:9%;bottom:17%}
 
 .speed-row{--speed-size:clamp(3.6rem,8.5vw,7.4rem);display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:var(--speed-size) auto auto;align-items:center;column-gap:calc(var(--speed-size) * .09)}
-.speed-row .speed{grid-area:1/1;position:relative;width:3ch;height:1em;padding:0;text-align:center}
+.speed-row .speed{grid-area:1/1;position:relative;width:3ch;height:1em;padding:0 .075em 0 0;text-align:center}
 .speed-row .units{grid-area:2/1;text-align:center}
 .speed-row .secondary{grid-area:3/1;text-align:center}
 .speed-row .assist,.speed-row .fsd-profile{grid-area:1/2;justify-self:start}
@@ -154,7 +154,8 @@ header{border-bottom:1px solid var(--line);padding:0 2px 12px;margin-bottom:0}
 .cluster .takeover{grid-row:1}
 .cluster .readout{align-self:stretch;padding:0}
 .cluster .instruments:has(.fsd-profile:not([hidden])){padding-inline-end:10px}
-.cluster .badges{grid-area:2/2;align-self:start;justify-self:end;min-height:0;margin:19px 14px 0 0;z-index:1}
+.cluster .badges{grid-area:2/2;align-self:start;justify-self:end;min-height:0;margin:4px 14px 0 0;z-index:1;transition:opacity .2s ease}
+.cluster.takeover-active .badges{opacity:0;pointer-events:none}
 .cluster.charging .badges{display:none}
 .cluster .speed-row .speed{font-size:var(--speed-size)}
 .cluster .vehicle-heading{display:none}
@@ -163,12 +164,13 @@ header{border-bottom:1px solid var(--line);padding:0 2px 12px;margin-bottom:0}
 .cluster .telltales .lamp{width:clamp(34px,4vw,42px);height:clamp(34px,4vw,42px);padding:1px;flex:0 0 clamp(34px,4vw,42px)}
 .cluster .telltales .lamp.manufacturer{padding:0}
 .turn-arrows{grid-area:2/2;position:relative;z-index:2;pointer-events:none}
-.turn-arrow{position:absolute;top:26%;width:clamp(21px,3vw,34px);height:auto;fill:#3ee904;visibility:hidden}
+.turn-arrow{position:absolute;top:26%;width:clamp(21px,3vw,34px);height:auto;fill:#3ee904;visibility:hidden;transition:left .2s ease,right .2s ease}
 .turn-arrow.signal-active{visibility:visible}
 .turn-arrow.signal-muted{opacity:.55}
 .signals-flash{animation:signal-blink 720ms steps(1,end) infinite}
 @keyframes signal-blink{0%,100%{opacity:1}50%{opacity:.55}}
 .turn-arrow-left{left:5%}.turn-arrow-right{right:5%}
+@media(min-width:701px){.cluster.takeover-active .turn-arrow-left{left:-6%}.cluster.takeover-active .turn-arrow-right{right:-6%}}
 .cluster .telltales-right{justify-content:flex-end}
 .vehicle-status,.drive-status{display:flex;align-items:center;gap:8px;font-size:.89rem;white-space:nowrap}
 .dashboard-footer{grid-area:3/1/-1/-1;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;align-items:end;column-gap:clamp(8px,1.5vw,20px);padding-inline:clamp(12px,3vw,38px)}
@@ -208,13 +210,45 @@ header{border-bottom:1px solid var(--line);padding:0 2px 12px;margin-bottom:0}
 .cluster.charging{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 28px}
 .charging-view{grid-area:2/1/3/-1}
 @media(max-width:700px){
-  .cluster:not(.charging){grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(245px,1fr) 28px}
-  .cluster:not(.charging) .instruments{grid-area:2/1/3/-1;padding:6px 16px 0}
-  .cluster:not(.charging) .vehicle{grid-area:3/1/4/-1;padding:0}
-  .cluster:not(.charging) .badges{grid-area:3/2;margin-top:8px}
-  .cluster:not(.charging) .dashboard-footer{grid-area:4/1/-1/-1}
+  .cluster:not(.charging){grid-template-columns:max-content minmax(0,1fr);grid-template-rows:auto auto auto minmax(260px,1fr)}
+  .cluster:not(.charging) .vehicle{grid-area:1/1/-1/-1;padding:0;z-index:0}
+  .cluster:not(.charging) .dashboard-footer{grid-area:1/1/2/-1;position:relative;z-index:2;align-items:center;padding:10px 16px 4px 16px}
+  .cluster:not(.charging) .drive-status{grid-area:1/1}
+  .cluster:not(.charging) .drive-status time{display:none}
+  .cluster:not(.charging) .vehicle-status{grid-area:1/3;flex-direction:row-reverse}
+  .cluster:not(.charging) .battery-status{flex-direction:row-reverse;gap:6px}
+  .cluster:not(.charging) .power{--power-len:clamp(260px,42dvh,360px);grid-area:auto;position:absolute;left:6px;top:calc(38px + var(--power-len));width:var(--power-len);height:4px;margin:0;transform-origin:0 0;transform:rotate(-90deg);translate:none;z-index:2}
+  .cluster:not(.charging) .instruments{grid-area:2/1/3/-1;position:static;z-index:2;padding:6px 16px 0 18px;pointer-events:none}
+  .cluster:not(.charging) .speed-row{--speed-size:clamp(3.2rem,14vw,4.5rem)}
+  .cluster:not(.charging) .speed-row .speed{width:auto;min-width:1em;padding:0 .075em 0 0}
+  .cluster:not(.charging) .speed-row .assist{justify-self:end;align-self:start;height:48px;justify-content:center}
+  .cluster:not(.charging) .speed-row .assist strong{font-size:1.45rem;line-height:1.05}
+  .cluster:not(.charging) .speed-row .assist small{font-size:.57rem;line-height:1.05;margin-top:2px}
+  .cluster:not(.charging) .speed-row .assist img{position:absolute;left:calc(env(safe-area-inset-left) + 64px);top:calc(env(safe-area-inset-top) + 7px);width:24px;height:24px;z-index:3}
+  .cluster:not(.charging):has(#sign:not([hidden])) .speed-row .assist{margin-right:58px}
+  .cluster:not(.charging) .speed-row .fsd-profile{grid-area:4/1/5/-1;justify-self:start;margin:6px 0 0 4px}
+  .cluster:not(.charging) .badges{grid-area:2/2;position:relative;z-index:2;align-self:start;justify-self:end;margin:6px 16px 0 0}
+  .cluster:not(.charging) .indicator-band{grid-area:3/1/4/-1;position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px 16px 0 16px;pointer-events:none}
+  .cluster:not(.charging) .telltales{min-height:0;flex-direction:column;align-items:center;gap:6px}
+  .cluster:not(.charging) .telltales:empty{display:none}
+  .cluster:not(.charging) .telltales .lamp{width:clamp(28px,8vw,34px);height:clamp(28px,8vw,34px);flex:0 0 auto}
+  .cluster:not(.charging) .turn-arrows{grid-area:1/1/2/-1;display:flex;justify-content:center;align-items:center;gap:12px;padding:10px 0 4px;z-index:3}
+  .cluster:not(.charging) .turn-arrow{position:static;width:20px}
+  .cluster.rhd:not(.charging) .drive-status{grid-area:1/3}
+  .cluster.rhd:not(.charging) .vehicle-status{grid-area:1/1;flex-direction:row}
+  .cluster.rhd:not(.charging) .battery-status{flex-direction:row}
+  .cluster.rhd:not(.charging) .power{left:auto;right:6px;top:34px;transform-origin:100% 100%}
+  .cluster.rhd:not(.charging) .instruments{padding:6px 18px 0 16px}
+  .cluster.rhd:not(.charging) .speed-row{grid-template-columns:minmax(0,1fr) max-content}
+  .cluster.rhd:not(.charging) .speed-row :is(.speed,.units,.secondary){grid-column:2}
+  .cluster.rhd:not(.charging) .speed-row .assist{grid-area:1/1;justify-self:start;margin-right:0}
+  .cluster.rhd:not(.charging):has(#sign:not([hidden])) .speed-row .assist{margin-left:58px;margin-right:0}
+  .cluster.rhd:not(.charging) .speed-row .assist img{left:auto;right:calc(env(safe-area-inset-right) + 64px)}
+  .cluster.rhd:not(.charging) .speed-row .fsd-profile{grid-area:4/1/5/-1;justify-self:end;text-align:right;margin:6px 4px 0 0}
+  .cluster.rhd:not(.charging) .badges{grid-area:2/1;justify-self:start;margin:6px 0 0 16px}
+  .cluster.rhd:not(.charging) .indicator-band{align-items:flex-end}
   .cluster.park-view .instruments{display:none}
-  .cluster.park-view .vehicle{padding-top:8px}
+  .cluster.park-view .vehicle{padding-top:0}
 }
 
 .charging-ac .charging-summary{font-size:clamp(.8rem,1.5vw,.95rem)}
@@ -233,7 +267,6 @@ header{border-bottom:1px solid var(--line);padding:0 2px 12px;margin-bottom:0}
 .embedded header .brand{display:none}
 
 .cluster.charging .turn-arrows,.cluster.park-view .turn-arrows{grid-area:2/1/3/-1}
-@media(max-width:700px){.cluster:not(.charging) .turn-arrows{grid-area:3/1/4/-1}}
 
 .speed-hold{position:absolute;display:block;left:50%;top:50%;width:1em;height:1em;object-fit:contain;transform:translate(-50%,-50%)}
 
@@ -287,8 +320,9 @@ header{border-bottom:1px solid var(--line);padding:0 2px 12px;margin-bottom:0}
   .charging-ac .charging-electrical{grid-column:2;grid-row:1;gap:5px;font-size:.76rem}
 }
 @media(max-width:700px){
-  .embedded .cluster:not(.charging){grid-template-rows:auto auto minmax(0,1fr) 32px}
-  .embedded .cluster.park-view:not(.charging){grid-template-rows:auto 0 minmax(0,1fr) 32px}
+  .embedded .cluster:not(.charging){padding-bottom:0;grid-template-rows:auto auto auto minmax(0,1fr)}
+  .embedded .cluster:not(.charging) .power{translate:none}
+  .embedded .cluster:not(.charging) .dashboard-footer :is(.vehicle-status,.drive-status){padding-bottom:0}
 }
 
 .embedded .dashboard-footer{position:relative;z-index:1}

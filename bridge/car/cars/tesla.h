@@ -223,6 +223,10 @@ static inline void updateVehicleBus(const CANParsers& cp, CarState& cs) {
     if (cp.getRaw(1, "GTW_carConfig", "GTW_exteriorColor", &exteriorColor, 7)) {
         cs.exteriorColor = exteriorColor;
     }
+    uint64_t rightHandDrive = 0;
+    if (cp.getRaw(1, "GTW_carConfig", "GTW_rightHandDrive", &rightHandDrive, 7)) {
+        cs.rightHandDrive = rightHandDrive;
+    }
 
     uint64_t convenienceEnergy = 0;
     if (cp.getRaw(1, "BMS_socStatus", "BMS_enoughEnergyForConvenienceFe", &convenienceEnergy, 6)) {

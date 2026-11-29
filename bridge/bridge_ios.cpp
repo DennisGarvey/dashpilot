@@ -92,6 +92,7 @@ static void carStateToBridge(const CarState& cs, BridgeCarState* out) {
     out->chargeMeterKwh = cs.chargeMeterKwh;
     out->telltaleBits = cs.telltaleBits;
     out->vehicleSpeedKmh = cs.vehicleSpeedKmh;
+    out->rightHandDrive = cs.rightHandDrive;
 }
 
 extern "C" {
